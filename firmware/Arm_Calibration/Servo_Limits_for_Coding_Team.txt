@@ -1,0 +1,46 @@
+EGR 2800 Group 8 - Robotic arm servo limits (measured Dec 6, 2026)
+DO NOT command any servo outside these limits.
+
+WHAT THESE LIMITS MEAN
+Each limit was measured one joint at a time, with every other joint straight and nothing
+in the way. It is the farthest that joint can turn before it hits another part of the arm.
+It does NOT protect against combinations: a pose where every joint is inside its own limit
+can still drive the gripper into the table, the shelf, the turret or the arm itself
+(for example: shoulder far forward + elbow folded down = gripper in the plate).
+In manual mode the operator has to watch for this. In code, the per-joint limits are only
+the first layer; see "Combined poses" below.
+
+Joint      Pin   Servo    Measured   USE IN CODE   Note
+Gripper    D10   MG90S    20 - 90    20 - 90       found by stepping 1 deg to each end
+Wrist      D9    MG90S     0 - 110    5 - 110      0 is the servo's own end stop, keep 5 deg off it
+Elbow      D6    MG90S     0 - 180    5 - 175      0 and 180 are the servo's own end stops
+Shoulder   D5    MG996R   20 - 170   20 - 170      found by stepping 1 deg to each end
+Base       D3    MG996R    0 - 180    5 - 175      0 and 180 are the servo's own end stops
+
+Paste into the Arduino code (order: gripper, wrist, elbow, shoulder, base):
+
+const uint8_t SERVO_PIN[5] = {10, 9, 6, 5, 3};
+const int     MIN_ANG[5]   = {20,  5,  5,  20,   5};
+const int     MAX_ANG[5]   = {90, 110, 175, 170, 175};
+
+// every write goes through this - never call servo.write() directly
+void moveJoint(int j, int angle) {
+  angle = constrain(angle, MIN_ANG[j], MAX_ANG[j]);
+  servo[j].write(angle);
+}
+
+Rules
+- Move joints at most a few degrees per loop (about 60 deg/s); no instant jumps across the range.
+- Start-up: each servo jumps to its first commanded angle, so start every joint at a safe home pose
+  and hold the arm up the first time.
+- Servo power: separate 6.0 V supply, ground shared with the Arduino GND. Never power servos from the Arduino 5V pin.
+- If a joint buzzes or stalls, stop commanding it and back it off.
+
+Combined poses (to add)
+- Once each joint's angle-to-position is measured (which command = arm level, which = straight up),
+  the code can compute where the gripper is from the five angles (forward kinematics) and refuse
+  any move that would put the gripper below the plate/shelf height or into the turret.
+- Until then: drive one joint at a time near the plate and shelf, and move slowly.
+
+Still to record: home pose for each joint, which gripper end is closed (20 or 90),
+and the base angles for the shelf and the three pockets.
