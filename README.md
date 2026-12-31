@@ -4,7 +4,7 @@ EGR 2800, Group 8. Oakland University, Fall 2026.
 
 **Team:** Claire Wilson, Melissa Seiti, Anthony Cruz-Gomez and Dominic Castaneda.
 
-A five-servo pick-and-place arm on a rotating base, run by an Arduino Uno and two joysticks. It picks a small cube from a shelf and places it in one of three pockets. An IR break-beam in each pocket lights that pocket's LED when a cube is in it. The final build is v4.5. The CAD has 627ZZ roller bearings under the base, but they were left out of the finished arm.
+A five-servo pick-and-place arm on a rotating base, run by an Arduino Uno and two joysticks. It picks a small cube from a shelf and places it in one of three pockets. An IR break-beam in each pocket lights that pocket's LED when a cube is in it. The final build is v4.5.
 
 ![CAD render of the arm](media/arm_cad_render.png)
 
